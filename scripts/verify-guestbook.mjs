@@ -4,10 +4,27 @@ import { readFileSync } from "node:fs";
 import worker from "../server/guestbook/worker.mjs";
 const db=new DatabaseSync(":memory:");
 db.exec(readFileSync("server/guestbook/schema.sql","utf8"));
-const DB={prepare(sql){return {bind(...args){return {
- async first(){return db.prepare(sql).get(...args);},
- async run(){return db.prepare(sql).run(...args);},
- };}, async all(){return {results:db.prepare(sql).all()};}};}};
+db.exec(readFileSync("server/guestbook/media-schema.sql","utf8"));
+const statement = (sql, args = []) => ({
+ async first() { return db.prepare(sql).get(...args); },
+ async all() { return { results: db.prepare(sql).all(...args) }; },
+ run() { return db.prepare(sql).run(...args); },
+ bind(...values) { return statement(sql, values); },
+});
+const DB = {
+ prepare: statement,
+ async batch(statements) {
+  db.exec("BEGIN");
+  try {
+   const results = statements.map(item => item.run());
+   db.exec("COMMIT");
+   return results;
+  } catch (error) {
+   db.exec("ROLLBACK");
+   throw error;
+  }
+ },
+};
 const env={DB,SITE_ORIGIN:"https://hanhojinx.github.io",RATE_SALT:"test-only"};
 function request(method,body,origin=env.SITE_ORIGIN,ip="1.1.1.1"){
  return new Request("https://test.invalid/notes",{method,headers:{"Origin":origin,"Content-Type":"application/json","CF-Connecting-IP":ip},...(body?{body:JSON.stringify(body)}:{})});
@@ -30,6 +47,43 @@ assert.equal(notes[0].reply,"Owner reply");
 assert.deepEqual(Object.keys(notes[0]).sort(),["created_at","id","message","reply"]);
 db.prepare("UPDATE notes SET hidden=1 WHERE id=?").run(note.id);
 assert.deepEqual((await (await worker.fetch(request("GET"),env)).json()).notes,[]);
+function upload(file, ip, message = "") {
+ const data = new FormData();
+ data.set("message", message);
+ data.set("attachment", file);
+ return worker.fetch(new Request("https://test.invalid/notes", {
+  method: "POST", headers: { "Origin": env.SITE_ORIGIN, "CF-Connecting-IP": ip }, body: data,
+ }), env);
+}
+const gif = Buffer.from("R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7", "base64");
+response = await upload(new File([gif], "private-filename.gif", { type: "image/gif" }), "1.1.1.2");
+assert.equal(response.status, 201, await response.clone().text());
+const attachmentNote = (await response.json()).note;
+assert.equal(attachmentNote.message, "");
+assert.deepEqual(attachmentNote.attachment, { type: "image/gif" });
+const feedWithMedia = (await (await worker.fetch(request("GET"), env)).json()).notes;
+assert.deepEqual(feedWithMedia, [attachmentNote]);
+assert.doesNotMatch(JSON.stringify(feedWithMedia), /private-filename/);
+const assetPath = "https://test.invalid/notes/media/" + attachmentNote.id;
+const asset = await worker.fetch(new Request(assetPath), env);
+assert.equal(asset.headers.get("Content-Type"), "image/gif");
+assert.deepEqual(Buffer.from(await asset.arrayBuffer()), gif);
+assert.equal((await upload(new File(["<svg/>"], "fake.png", { type: "image/png" }), "1.1.1.3")).status, 415);
+db.prepare("UPDATE notes SET hidden=1 WHERE id=?").run(attachmentNote.id);
+assert.equal((await worker.fetch(new Request(assetPath), env)).status, 404);
+
+const video = Buffer.alloc(512 * 1024 + 128);
+Buffer.from("0000ftypisom0000").copy(video);
+video.fill(0x57, 512 * 1024);
+response = await upload(new File([video], "test.mp4", { type: "video/mp4" }), "1.1.1.4", "동영상");
+assert.equal(response.status, 201, await response.clone().text());
+const videoPath = "https://test.invalid/notes/media/" + (await response.json()).note.id;
+const range = await worker.fetch(new Request(videoPath, { headers: { Range: "bytes=524284-524292" } }), env);
+assert.equal(range.status, 206);
+assert.equal(range.headers.get("Content-Range"), "bytes 524284-524292/" + video.length);
+assert.deepEqual(Buffer.from(await range.arrayBuffer()), video.subarray(524284, 524293));
+assert.equal((await worker.fetch(new Request(videoPath, { headers: { Range: "bytes=9999999-" } }), env)).status, 416);
+assert.equal((await worker.fetch(new Request(videoPath, { method: "HEAD" }), env)).headers.get("Accept-Ranges"), "bytes");
 const client=readFileSync("src/scripts/guestbook.ts","utf8");
 assert.ok(client.includes("el.textContent = value"));
 assert.doesNotMatch(client,/innerHTML|localStorage/);
@@ -41,4 +95,4 @@ assert.match(page,/maxlength="1000"/);
 assert.doesNotMatch(page,/public-notice|note-count/);
 assert.match(page,/withBase\("\/api\/guestbook\/"\)/);
 db.close();
-console.log("PASS: anonymous public storage, validation, origin/rate limits, reply, moderation, public field allowlist, safe text rendering");
+console.log("PASS: anonymous messages, moderation, uploads, binary responses, video seeks, and safe rendering");

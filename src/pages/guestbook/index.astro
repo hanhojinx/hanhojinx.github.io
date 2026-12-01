@@ -29,9 +29,23 @@ const endpoint = import.meta.env.DEV ? withBase("/api/guestbook/") : (/^https:\/
       </div>
 
       <form id="guestbook-form" method="post">
+        <div id="attachment-preview" class="attachment-preview" hidden>
+          <div id="attachment-media"></div>
+          <button id="remove-attachment" class="icon-button" type="button" aria-label="첨부 삭제" title="첨부 삭제">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true">
+              <path d="m6 6 12 12M6 18 18 6" />
+            </svg>
+          </button>
+        </div>
         <label for="message" class="sr-only">메시지 입력</label>
         <div class="composer">
-          <textarea id="message" name="message" rows="2" required maxlength="1000" placeholder="모든 메시지나 질문은 익명으로 남겨집니다" autocomplete="off" disabled={!endpoint}></textarea>
+          <textarea id="message" name="message" rows="2" maxlength="1000" placeholder="모든 메시지나 질문은 익명으로 남겨집니다" autocomplete="off" disabled={!endpoint}></textarea>
+          <input id="attachment-file" type="file" accept="image/jpeg,image/png,image/gif,image/webp,video/mp4,video/webm,.jpg,.jpeg,.png,.gif,.webp,.mp4,.webm" hidden />
+          <button id="choose-attachment" class="icon-button" type="button" aria-label="파일 첨부" title="사진·GIF·동영상 첨부" disabled={!endpoint}>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="m9 14 6-6a2.5 2.5 0 0 1 3.5 3.5l-8 8a4 4 0 0 1-5.6-5.6L14 4.7a5.3 5.3 0 0 1 7.5 7.5l-8 8" />
+            </svg>
+          </button>
           <button id="send-note" class="icon-button" type="submit" aria-label="메시지 보내기" title="메시지 보내기" disabled>
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <path d="m21 3-6.2 18-3.9-8-8-3.9L21 3Z" />
@@ -67,15 +81,22 @@ const endpoint = import.meta.env.DEV ? withBase("/api/guestbook/") : (/^https:\/
   .notes-list :global(.chat-day) { text-align: center; color: var(--color-text-secondary); font: 0.75rem/1.5 "IBM Plex Sans", "Noto Sans KR", sans-serif; padding-block: 0.4rem; }
   .notes-list :global(.chat-turn) { display: flex; flex-direction: column; align-items: flex-start; gap: 0.75rem; }
   .notes-list :global(.bubble) { max-width: min(84%, 33rem); min-width: 0; }
-  .notes-list :global(.bubble--host), .notes-list :global(.bubble--own) { align-self: flex-end; }
+  .notes-list :global(.bubble--visitor) { align-self: flex-end; }
+  .notes-list :global(.bubble--host) { align-self: flex-start; }
   .notes-list :global(.bubble-label) { color: var(--color-text-secondary); font: 0.75rem/1.5 "IBM Plex Sans", "Noto Sans KR", sans-serif; margin: 0 0 0.25rem; overflow-wrap: anywhere; }
-  .notes-list :global(.bubble--host .bubble-label), .notes-list :global(.bubble--own .bubble-label) { text-align: end; }
+  .notes-list :global(.bubble--visitor .bubble-label) { text-align: end; }
   .notes-list :global(.bubble-text) { background: var(--color-code-bg); color: var(--color-text); white-space: pre-wrap; overflow-wrap: anywhere; font-size: 1rem; line-height: 1.65; margin: 0; padding: 0.65rem 0.95rem; border-radius: 1rem 1rem 1rem 0.3rem; }
-  .notes-list :global(.bubble--own .bubble-text) { border-radius: 1rem 1rem 0.3rem 1rem; }
-  .notes-list :global(.bubble--host .bubble-text) { background: var(--color-text); color: var(--color-bg); border-radius: 1rem 1rem 0.3rem 1rem; }
+  .notes-list :global(.bubble--visitor .bubble-text) { border-radius: 1rem 1rem 0.3rem 1rem; }
+  .notes-list :global(.bubble--host .bubble-text) { background: var(--color-text); color: var(--color-bg); }
+  .notes-list :global(.bubble-media) { display: block; max-width: min(100%, 24rem); max-height: 18rem; width: auto; height: auto; border-radius: 0.875rem; margin-inline-start: auto; background: var(--color-code-bg); }
+  .notes-list :global(.bubble-media + .bubble-text) { margin-top: 0.35rem; }
   form { border-top: 1px solid var(--color-border-light); padding: 1rem 1.25rem; }
   .composer { display: flex; gap: 0.5rem; align-items: center; border: 1px solid var(--color-border); border-radius: 1.25rem; padding: 0.25rem; }
   .composer:focus-within { border-color: var(--color-text-secondary); }
+  .attachment-preview { display: flex; justify-content: space-between; gap: 0.5rem; align-items: flex-start; margin-bottom: 0.75rem; }
+  .attachment-preview[hidden] { display: none; }
+  #attachment-media { min-width: 0; }
+  #attachment-media :global(.bubble-media) { display: block; width: auto; height: auto; max-width: 100%; max-height: 9rem; border-radius: 0.75rem; }
   textarea { flex: 1; min-width: 0; min-height: 48px; max-height: 10rem; resize: none; display: block; border: 0; background: transparent; color: var(--color-text); font: 1rem/1.5 var(--font-serif); padding: 0.6rem; }
   textarea::placeholder { color: var(--color-text-tertiary); }
   textarea:focus { outline: none; }
@@ -94,5 +115,6 @@ const endpoint = import.meta.env.DEV ? withBase("/api/guestbook/") : (/^https:\/
     .chat-header { gap: 0.5rem; }
     .chat-header img { width: 38px; height: 38px; flex-basis: 38px; }
     .chat-identity p { font-size: 0.75rem; }
+    .composer { gap: 0; }
   }
 </style>
