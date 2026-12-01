@@ -74,9 +74,9 @@ const endpoint = import.meta.env.DEV ? withBase("/api/guestbook/") : (/^https:\/
   .notes-list :global(.bubble--own .bubble-text) { border-radius: 1rem 1rem 0.3rem 1rem; }
   .notes-list :global(.bubble--host .bubble-text) { background: var(--color-text); color: var(--color-bg); border-radius: 1rem 1rem 0.3rem 1rem; }
   form { border-top: 1px solid var(--color-border-light); padding: 1rem 1.25rem; }
-  .composer { display: flex; gap: 0.5rem; align-items: end; border: 1px solid var(--color-border); border-radius: 1.25rem; padding: 0.25rem; }
+  .composer { display: flex; gap: 0.5rem; align-items: center; border: 1px solid var(--color-border); border-radius: 1.25rem; padding: 0.25rem; }
   .composer:focus-within { border-color: var(--color-text-secondary); }
-  textarea { flex: 1; min-width: 0; min-height: 48px; max-height: 10rem; resize: vertical; display: block; border: 0; background: transparent; color: var(--color-text); font: 1rem/1.5 var(--font-serif); padding: 0.6rem; }
+  textarea { flex: 1; min-width: 0; min-height: 48px; max-height: 10rem; resize: none; display: block; border: 0; background: transparent; color: var(--color-text); font: 1rem/1.5 var(--font-serif); padding: 0.6rem; }
   textarea::placeholder { color: var(--color-text-tertiary); }
   textarea:focus { outline: none; }
   .icon-button { display: grid; place-items: center; flex: 0 0 44px; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 50%; background: transparent; color: var(--color-text-secondary); cursor: pointer; }
