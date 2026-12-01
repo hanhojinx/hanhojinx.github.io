@@ -7,7 +7,7 @@ import { guestbookApiUrl } from "../../../site.config.mjs";
 const service = import.meta.env.PUBLIC_GUESTBOOK_API || guestbookApiUrl;
 const endpoint = import.meta.env.DEV ? withBase("/api/guestbook/") : (/^https:\/\//.test(service) ? service : "");
 ---
-<CVLayout page="guestbook" title="방명록 — 호진의 페이지" description="익명 메시지와 답글을 읽을 수 있는 공개 방명록입니다.">
+<CVLayout page="guestbook" title="방명록 — 호진의 페이지" tabTitle="Guestbook — Hojin's Page" description="익명 메시지와 답글을 읽을 수 있는 공개 방명록입니다.">
   <div class="guestbook" data-endpoint={endpoint} data-host={profile.koreanName} lang="ko">
     <h1>방명록</h1>
     {import.meta.env.DEV && <p class="preview-label">로컬 미리보기 · 이 화면에서 보낸 메시지는 운영 사이트에 올라가지 않습니다.</p>}

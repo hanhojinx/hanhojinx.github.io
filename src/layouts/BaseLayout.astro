@@ -6,6 +6,7 @@ import { withBase } from "../lib/format";
 
 interface Props {
   title?: string;
+  tabTitle?: string;
   description?: string;
   canonicalPath?: string;
   type?: "website" | "article";
@@ -48,7 +49,7 @@ const canonicalURL = new URL(canonicalPath, siteConfig.siteUrl);
     <meta name="twitter:card" content="summary" />
     <meta name="twitter:title" content={title} />
     <meta name="twitter:description" content={description} />
-    <title>{title}</title>
+    <title>{Astro.props.tabTitle ?? title}</title>
   </head>
   <body><slot /></body>
 </html>
