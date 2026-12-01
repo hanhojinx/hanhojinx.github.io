@@ -2,6 +2,7 @@
 dist/
 .local/
 .wrangler/
+/src/content/articles/local/
 # generated types
 .astro/
 

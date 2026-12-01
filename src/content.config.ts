@@ -3,7 +3,10 @@ import { glob } from "astro/loaders";
 import { z } from "astro/zod";
 
 const articles = defineCollection({
-  loader: glob({ pattern: "**/*.{md,mdx}", base: "./src/content/articles" }),
+  loader: glob({
+    pattern: import.meta.env.DEV ? "**/*.{md,mdx}" : ["**/*.{md,mdx}", "!local/**"],
+    base: "./src/content/articles",
+  }),
   schema: z.object({
     title: z.string(),
     language: z.enum(["en", "ko"]).default("en"),
@@ -16,6 +19,7 @@ const articles = defineCollection({
     series: z.string().optional(),
     canonicalUrl: z.url().optional(),
     cover: z.string().optional(),
+    toc: z.enum(["auto", "show", "hide"]).default("auto"),
   }),
 });
 

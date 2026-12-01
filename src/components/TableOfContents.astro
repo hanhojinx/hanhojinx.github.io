@@ -1,17 +1,18 @@
 ---
 import type { MarkdownHeading } from "astro";
-interface Props { headings: MarkdownHeading[] }
-const items = Astro.props.headings.filter(heading => heading.depth === 2 || heading.depth === 3);
+interface Props { headings: MarkdownHeading[]; minimum?: number; live?: boolean }
+const items = Astro.props.headings.filter(heading => heading.depth >= 2 && heading.depth <= 4);
 ---
-{items.length >= 3 && <aside class="toc">
+{(Astro.props.live || items.length >= (Astro.props.minimum ?? 3)) && <aside class="toc" hidden={Astro.props.live}>
   <nav class="desktop-toc" aria-label="Contents">
     <p>Contents</p>
-    <ol>{items.map(heading => <li class:list={{nested: heading.depth === 3}}><a href={`#${heading.slug}`}>{heading.text}</a></li>)}</ol>
+    <ol>{items.map(heading => <li class:list={{nested: heading.depth > 2}}><a href={`#${heading.slug}`}>{heading.text}</a></li>)}</ol>
   </nav>
   <details class="mobile-toc">
     <summary>Contents</summary>
-    <nav aria-label="Contents"><ol>{items.map(heading => <li class:list={{nested: heading.depth === 3}}><a href={`#${heading.slug}`}>{heading.text}</a></li>)}</ol></nav>
+    <nav aria-label="Contents"><ol>{items.map(heading => <li class:list={{nested: heading.depth > 2}}><a href={`#${heading.slug}`}>{heading.text}</a></li>)}</ol></nav>
   </details>
+  {Astro.props.live && <template><li><a></a></li></template>}
 </aside>}
 <style>
   .toc { color: var(--color-text-secondary); margin-block: 2.5rem; }

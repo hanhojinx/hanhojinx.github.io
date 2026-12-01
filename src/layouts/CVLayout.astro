@@ -13,10 +13,12 @@ interface Props {
   type?: "website" | "article";
   publishedAt?: Date;
   preview?: boolean;
+  noindex?: boolean;
+  redirectTo?: string;
 }
-const { page = "home", preview = false, ...meta } = Astro.props;
+const { page = "home", preview = false, noindex = false, ...meta } = Astro.props;
 ---
-<BaseLayout {...meta} noindex={preview}>
+<BaseLayout {...meta} noindex={preview || noindex}>
   <a class="skip-link" href="#main-content">Skip to content</a>
   <div class="page-frame">
     <header class="site-header">

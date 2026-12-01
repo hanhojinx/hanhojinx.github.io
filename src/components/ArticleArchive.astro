@@ -1,27 +1,37 @@
 ---
 import type { CollectionEntry } from "astro:content";
 import ArticleListItem from "./ArticleListItem.astro";
-interface Props { articles: CollectionEntry<"articles">[]; preview?: boolean }
-const { articles, preview = false } = Astro.props;
+import { withBase } from "../lib/format";
+interface Props { articles: CollectionEntry<"articles">[]; preview?: boolean; feed?: string }
+const { articles, preview = false, feed } = Astro.props;
 const featured = articles.find(article => article.data.featured);
 const remaining = articles.filter(article => article !== featured);
 const years = [...new Set(remaining.map(article => article.data.publishedAt.getUTCFullYear()))];
 ---
-<div class="archive">
+<div class="archive" data-feed={feed} data-reader={feed ? withBase("/articles/read/") : undefined}>
   <header class="archive-header">
     <h1>Articles</h1>
     <p>Research notes, essays, memoirs, or simply just my thoughts</p>
   </header>
-  {articles.length === 0 && <p class="empty-state">No articles have been published yet.</p>}
+  {feed && <p class="empty-state" data-feed-status role="status">Loading articles…</p>}
+  {articles.length === 0 && <p class="empty-state" data-empty hidden={!!feed}>No articles have been published yet.</p>}
   {featured && <section class="featured-section" aria-labelledby="featured-heading">
     <h2 id="featured-heading" class="group-label">Selected writing</h2>
     <ArticleListItem article={featured} {preview} featured />
   </section>}
-  {years.map(year => <section class="year-group" aria-labelledby={`year-${year}`}>
+  {years.map(year => <section class="year-group" data-year={year} aria-labelledby={`year-${year}`}>
     <h2 id={`year-${year}`} class="group-label">{year}</h2>
     {remaining.filter(article => article.data.publishedAt.getUTCFullYear() === year).map(article => <ArticleListItem {article} {preview} />)}
   </section>)}
+  {feed && <>
+    <template data-live-row><ArticleListItem /></template>
+    <template data-live-year><section class="year-group"><h2 class="group-label"></h2></section></template>
+    <noscript><p class="empty-state">Enable JavaScript to view the latest articles.</p></noscript>
+  </>}
 </div>
+<script>
+  import "../scripts/article-feed";
+</script>
 <style>
   .archive { max-width: 52rem; margin-inline: auto; }
   .archive-header { margin-bottom: 4rem; }

@@ -1,0 +1,9 @@
+---
+import ArticleLayout from "../../../layouts/ArticleLayout.astro";
+import { articlePublicationsApiUrl } from "../../../../site.config.mjs";
+const feed = import.meta.env.PUBLIC_ARTICLE_PUBLICATIONS_API || articlePublicationsApiUrl;
+---
+<ArticleLayout title="Article" description="Published articles by Hojin Han" {feed} />
+<script>
+  import "../../../scripts/published-article";
+</script>

@@ -1,0 +1,250 @@
+---
+import "pretendard/dist/web/variable/pretendardvariable-dynamic-subset.css";
+import "katex/dist/katex.min.css";
+import BaseLayout from "../../../layouts/BaseLayout.astro";
+import SiteControls from "../../../components/SiteControls.astro";
+import { withBase } from "../../../lib/format";
+import { siteUrl } from "../../../../site.config.mjs";
+
+export function getStaticPaths() {
+  return import.meta.env.DEV || process.env.PUBLIC_ARTICLE_STUDIO_CLOUD === "1"
+    ? [{ params: { mode: "editor" } }] : [];
+}
+const cloud = import.meta.env.PUBLIC_ARTICLE_STUDIO_CLOUD === "1";
+---
+<BaseLayout title="글쓰기 — Hojin's Page" description="게시글 작성 및 임시저장" noindex>
+  <main class="studio" lang="ko">
+    <div class="editor-chrome">
+      <header class="studio-header">
+        <div class="studio-navigation">
+          <a href={cloud ? "https://hanhojinx.github.io/articles/" : withBase("/articles/")}>← 게시글</a>
+          <h1 id="write-heading">글쓰기</h1>
+        </div>
+        <div class="studio-actions">
+          <SiteControls />
+          <button type="button" id="preview-article" class="quiet-button">미리보기</button>
+          <div class="save-group">
+            <button type="button" id="save-article">임시저장</button>
+            <details id="draft-menu">
+              <summary title="임시저장 목록" aria-label="임시저장 글 0개 보기"><span id="draft-count">0</span></summary>
+              <section class="draft-panel" aria-labelledby="draft-heading">
+                <div class="draft-heading">
+                  <h2 id="draft-heading">{cloud ? "작성한 글" : "임시저장 목록"}</h2>
+                  <button type="button" id="new-article" class="quiet-button">+ 새 글</button>
+                </div>
+                <p id="draft-empty">저장된 글이 없습니다.</p>
+                <ul id="draft-list"></ul>
+              </section>
+            </details>
+          </div>
+          {cloud && <button type="button" id="studio-logout" class="quiet-button">로그아웃</button>}
+          <button type={cloud ? "button" : "submit"} id="publish-article" form="article-form" class="primary" disabled>{cloud ? "공개 발행" : "로컬 발행"}</button>
+        </div>
+      </header>
+
+      <div class="toolbar" role="group" aria-label="본문 서식">
+        <div class="tool-group history-tools">
+          <button type="button" data-format="undo" aria-label="실행 취소" title="실행 취소">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m8 5-5 5 5 5M3 10h10a6 6 0 0 1 6 6"/></svg>
+          </button>
+          <button type="button" data-format="redo" aria-label="다시 실행" title="다시 실행">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m16 5 5 5-5 5m5-5H11a6 6 0 0 0-6 6"/></svg>
+          </button>
+        </div>
+        <div class="tool-group">
+          <select id="heading-level" aria-label="제목 단계">
+            <option value="0">본문</option><option value="2">소제목</option><option value="3">하위 제목</option><option value="4">작은 제목</option>
+          </select>
+          <button type="button" data-format="bold" aria-label="굵게" title="굵게"><strong>B</strong></button>
+          <button type="button" data-format="italic" aria-label="기울임" title="기울임"><i>I</i></button>
+          <button type="button" data-format="strike" aria-label="취소선" title="취소선"><s>S</s></button>
+          <button type="button" data-format="code" aria-label="인라인 코드" title="인라인 코드">{'‹/›'}</button>
+        </div>
+        <div class="tool-group">
+          <button type="button" data-format="bulletList">글머리표</button>
+          <button type="button" data-format="orderedList">번호 목록</button>
+        </div>
+        <div class="tool-group">
+          <button type="button" data-format="blockquote">인용</button>
+          <button type="button" data-format="codeBlock">코드</button>
+          <button type="button" data-format="link">링크</button>
+        </div>
+        <div class="tool-group">
+          <select id="insert-element" aria-label="본문에 삽입">
+            <option value="">+ 삽입</option><option value="table">표</option><option value="footnote">각주</option>
+            <option value="figure">이미지와 캡션</option><option value="inlineMath">인라인 수식</option>
+            <option value="blockMath">독립 수식</option><option value="divider">구분선</option>
+          </select>
+        </div>
+        <div id="table-tools" class="tool-group" hidden>
+          <select id="table-action" aria-label="표 편집">
+            <option value="">표 편집</option><option value="row">아래 행 추가</option><option value="column">오른쪽 열 추가</option>
+            <option value="header">제목 행 설정</option><option value="deleteRow">현재 행 삭제</option>
+            <option value="deleteColumn">현재 열 삭제</option><option value="deleteTable">표 삭제</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <section class="write-pane" aria-labelledby="write-heading">
+      <div class="editor-status">
+        <p id="save-status" role="status"></p>
+      </div>
+      <form id="article-form" method="post" data-draft-endpoint={cloud ? "/api/article-studio/drafts/" : undefined}
+        data-publish-endpoint={withBase("/api/article-studio/publish/")} data-published-reader={cloud ? siteUrl + withBase("/articles/read/") : undefined}>
+        <label class="sr-only" for="article-title">제목</label>
+        <input id="article-title" name="title" type="text" placeholder="제목을 입력하세요" maxlength="140" required />
+        <details class="article-settings">
+          <summary>글 설정 <span>소개 · 태그 · 언어 · 목차</span></summary>
+          <div class="settings-fields">
+            <label for="article-summary">소개 <span>발행 시 필수</span></label>
+            <textarea id="article-summary" name="description" placeholder="게시글 목록에 표시될 짧은 소개를 적어주세요." rows="2" maxlength="320" required></textarea>
+            <div class="article-options">
+              <label for="article-tags">태그<input id="article-tags" name="tags" type="text" placeholder="쉼표로 구분" maxlength="200" /></label>
+              <label for="article-language">언어<select id="article-language" name="language"><option value="ko">한국어</option><option value="en">English</option></select></label>
+              <label for="article-toc">목차<select id="article-toc" name="toc"><option value="auto">자동</option><option value="show">표시</option><option value="hide">숨기기</option></select></label>
+            </div>
+          </div>
+        </details>
+        <p id="publish-status" role="status"></p>
+        <div id="body-editor"></div>
+      </form>
+    </section>
+    <dialog id="article-preview" aria-labelledby="preview-title">
+      <form method="dialog" class="dialog-header"><span>게시글 미리보기</span><button type="submit">닫기</button></form>
+      <h2 id="preview-title"></h2>
+      <p id="preview-summary"></p>
+      <nav id="preview-toc" aria-label="목차" hidden></nav>
+      <div id="preview-body"></div>
+      <section id="preview-footnotes" aria-label="각주" hidden></section>
+    </dialog>
+    <dialog id="insert-dialog" aria-labelledby="insert-title">
+      <form id="insert-form">
+        <div class="dialog-header"><h2 id="insert-title"></h2><button type="button" id="cancel-insert">취소</button></div>
+        <div id="insert-fields" class="settings-fields"></div>
+        <button type="submit" class="primary">적용</button>
+      </form>
+    </dialog>
+  </main>
+</BaseLayout>
+<script>
+  import "../../../scripts/article-studio";
+</script>
+<style>
+  .studio {
+    --editor-font: "Pretendard Variable", Pretendard, "Noto Sans KR", sans-serif;
+    --publish-bg: #1b6250;
+    --publish-fg: #fff;
+    min-height: 100svh;
+    font-family: var(--editor-font);
+    padding-bottom: 4rem;
+  }
+  :global([data-theme="dark"]) .studio { --publish-bg: #9bd5bf; --publish-fg: #20332b; }
+  .studio :is(button, input, textarea, select, dialog) { font-family: inherit; }
+  .editor-chrome { position: sticky; top: 0; z-index: 5; background: var(--color-bg); border-bottom: 1px solid var(--color-border); }
+  .studio-header {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+    min-height: 67px; gap: 0.5rem 1.25rem; padding: 0.55rem clamp(1rem, 3vw, 2.5rem);
+    border-bottom: 1px solid var(--color-border-light);
+  }
+  .studio-navigation, .studio-actions, .draft-heading, .dialog-header { display: flex; align-items: center; gap: 0.75rem; }
+  .studio-navigation a { font-size: 0.875rem; color: var(--color-text-secondary); text-decoration: none; white-space: nowrap; }
+  .studio-navigation a:hover { text-decoration: underline; }
+  h1 { border-left: 1px solid var(--color-border); font-size: 1rem; font-weight: 650; padding-left: 0.75rem; margin: 0; }
+  h2 { margin: 0; font-size: 1rem; font-weight: 600; }
+  .studio-actions { justify-content: flex-end; }
+  .studio-actions :global(.theme-toggle) { width: 36px; height: 36px; flex-basis: 36px; }
+  button, .save-group summary {
+    display: inline-flex; align-items: center; justify-content: center; min-height: 42px;
+    padding: 0.4rem 0.75rem; cursor: pointer; white-space: nowrap;
+    border: 1px solid var(--color-border); border-radius: 5px; background: transparent;
+    color: var(--color-text); font-size: 0.875rem;
+  }
+  .quiet-button { border-color: transparent; color: var(--color-text-secondary); }
+  button:hover:not(:disabled), button[aria-pressed="true"], .save-group summary:hover { background: var(--color-code-bg); }
+  button:disabled { cursor: default; }
+  button.primary { background: var(--publish-bg); color: var(--publish-fg); border-color: var(--publish-bg); font-weight: 650; padding-inline: 1rem; }
+  button.primary:hover:not(:disabled) { background: var(--publish-bg); filter: brightness(0.92); }
+  button.primary:disabled { opacity: 0.5; }
+  .save-group { display: flex; position: relative; border: 1px solid var(--color-border); border-radius: 5px; }
+  .save-group button#save-article, .save-group summary { min-height: 40px; border: 0; }
+  .save-group button#save-article { border-radius: 4px 0 0 4px; }
+  .save-group summary { position: relative; min-width: 43px; list-style: none; border-radius: 0 4px 4px 0; font-weight: 650; font-variant-numeric: tabular-nums; color: var(--publish-bg); }
+  .save-group summary::before { content: ""; position: absolute; inset-block: 24%; left: 0; border-left: 1px solid var(--color-border); }
+  summary::-webkit-details-marker { display: none; }
+  .draft-panel {
+    position: absolute; inset-block-start: calc(100% + 0.5rem); inset-inline-end: 0;
+    width: min(19rem, calc(100vw - 2.5rem)); max-height: min(24rem, 55svh); overflow: auto;
+    padding: 0.75rem; border: 1px solid var(--color-border); border-radius: 6px; background: var(--color-bg);
+    box-shadow: 0 8px 24px rgb(0 0 0 / 10%);
+  }
+  .draft-heading, .dialog-header { justify-content: space-between; }
+  #draft-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.25rem; }
+  #draft-list :global(button) { width: 100%; padding: 0.6rem 0.5rem; border: 1px solid transparent; border-radius: 4px; background: transparent; color: var(--color-text); cursor: pointer; text-align: left; font: inherit; overflow-wrap: anywhere; }
+  #draft-list :global(button[aria-current="true"]), #draft-list :global(button:hover) { background: var(--color-code-bg); }
+  .toolbar {
+    display: flex; align-items: center; width: 100%; overflow-x: auto;
+    padding-inline: clamp(0.75rem, 3vw, 2.5rem); min-height: 48px;
+    scrollbar-width: thin;
+  }
+  .tool-group { display: flex; align-items: center; flex: none; gap: 0.15rem; }
+  .tool-group + .tool-group { padding-inline-start: 0.5rem; margin-inline-start: 0.5rem; border-left: 1px solid var(--color-border); }
+  .toolbar button, .toolbar select { min-height: 36px; min-width: 36px; padding: 0.35rem 0.55rem; border-color: transparent; font-size: 0.875rem; width: auto; }
+  .toolbar [hidden] { display: none; }
+  .toolbar svg { width: 18px; height: 18px; }
+  .write-pane { width: min(46rem, calc(100% - 2 * clamp(1.75rem, 10vw, 9rem))); margin-inline: auto; padding-top: clamp(1.5rem, 5vw, 4rem); }
+  .editor-status { display: flex; justify-content: flex-end; margin-bottom: 0.5rem; }
+  .editor-status:has(#save-status:empty) { display: none; }
+  .editor-status p, #draft-empty, #publish-status, #preview-summary { color: var(--color-text-secondary); font-size: 0.8125rem; }
+  .editor-status p, #publish-status { margin: 0; }
+  #publish-status:not(:empty) { margin-block: 1.25rem; }
+  input, textarea, select { min-height: 44px; border: 1px solid var(--color-border); border-radius: 5px; color: var(--color-text); background: var(--color-bg); font-size: 1rem; width: 100%; padding: 0.55rem 0.75rem; }
+  input::placeholder, textarea::placeholder { color: var(--color-text-tertiary); }
+  input:focus-visible, textarea:focus-visible, select:focus-visible { outline: 2px solid var(--color-text-secondary); outline-offset: 2px; }
+  #article-title { border: 0; border-bottom: 1px solid var(--color-border); border-radius: 0; font-size: clamp(2rem, 4vw, 3rem); font-weight: 650; letter-spacing: -0.035em; padding: 0.35rem 0 1.05rem; }
+  #article-title:focus-visible { outline: 0; border-bottom-color: var(--color-text); }
+  .article-settings { padding-block: 0.45rem; border-bottom: 1px solid var(--color-border-light); }
+  .article-settings summary { min-height: 40px; padding-block: 0.55rem; cursor: pointer; font-size: 0.875rem; }
+  .article-settings summary span, label span { margin-left: 0.4rem; color: var(--color-text-secondary); font-size: 0.8125rem; font-weight: 400; }
+  .settings-fields { display: grid; gap: 0.5rem; padding-block: 0.5rem 0.75rem; }
+  label { font-size: 0.875rem; font-weight: 550; }
+  textarea { resize: vertical; }
+  .article-options { display: grid; grid-template-columns: minmax(0, 1fr) repeat(2, minmax(5rem, 8rem)); gap: 0.75rem; }
+  .article-options :is(input, select) { display: block; margin-top: 0.4rem; }
+  #body-editor :global(.tiptap), #preview-body :global(.tiptap) { font: 1.125rem/1.85 var(--editor-font); overflow-wrap: anywhere; }
+  #body-editor :global(.tiptap) { display: flow-root; min-height: 24rem; padding-block: 0.75rem 2rem; outline: 0; }
+  #body-editor :global(.tiptap > p:only-child:has(> br.ProseMirror-trailingBreak)::before) {
+    content: "본문을 입력하세요."; float: left; height: 0; color: var(--color-text-tertiary); pointer-events: none;
+  }
+  #body-editor :global(.tiptap:focus-visible) { outline: 1px solid var(--color-border-light); outline-offset: 4px; }
+  :global(.studio .tiptap pre) { white-space: pre; overflow-x: auto; background: var(--color-code-bg); padding: 0.75rem; }
+  :global(.studio .tiptap :is(code, pre)) { font-family: "IBM Plex Mono", var(--editor-font); }
+  :global(.studio .tiptap blockquote) { margin-inline: 0; padding-inline-start: 1rem; border-inline-start: 2px solid var(--color-border); }
+  :global(.studio .tiptap .tableWrapper) { overflow-x: auto; }
+  :global(.studio .tiptap table) { border-collapse: collapse; width: 100%; margin-block: 1rem; font-size: 0.9375rem; table-layout: fixed; }
+  :global(.studio .tiptap :is(th,td)) { border: 1px solid var(--color-border); min-width: 5rem; padding: 0.45rem 0.65rem; vertical-align: top; }
+  :global(.studio .tiptap :is(th,td) > p) { margin: 0; }
+  :global(.studio .tiptap :is(th,.selectedCell)) { background: var(--color-code-bg); }
+  :global(.studio .tiptap figure) { margin: 1.25rem 0; }
+  :global(.studio .tiptap figure img) { max-width: 100%; height: auto; }
+  :global(.studio .tiptap figcaption) { font-size: 0.875rem; color: var(--color-text-secondary); }
+  :global(.studio .tiptap .editor-footnote) { color: var(--publish-bg); font-size: 0.72em; user-select: all; }
+  :global(.studio .tiptap .tiptap-mathematics-render) { overflow-wrap: anywhere; }
+  #preview-toc, #preview-footnotes { border-block: 1px solid var(--color-border-light); padding-block: 0.75rem; font-size: 0.875rem; }
+  #preview-toc :global(.toc-subheading) { margin-inline-start: 1rem; }
+  dialog { width: min(45rem, calc(100% - 2rem)); max-height: 85svh; overflow: auto; border: 1px solid var(--color-border); border-radius: 8px; color: var(--color-text); background: var(--color-bg); padding: 1.25rem 1.5rem; }
+  dialog::backdrop { background: rgba(0,0,0,0.5); }
+  .dialog-header { border-bottom: 1px solid var(--color-border-light); padding-bottom: 0.75rem; margin-bottom: 1.25rem; }
+  #preview-title { font-size: 2rem; line-height: 1.3; overflow-wrap: anywhere; }
+  .sr-only { position: absolute; width: 1px; height: 1px; clip-path: inset(50%); overflow: hidden; }
+  @media (max-width: 620px) {
+    .studio-header { padding-inline: 0.75rem; }
+    .studio-actions { margin-inline-start: auto; gap: 0.35rem; }
+    .studio-actions > button, .save-group > button { padding-inline: 0.5rem; }
+    .studio-actions .primary { padding-inline: 0.6rem; }
+    .write-pane { width: calc(100% - 3rem); }
+    .article-options { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .article-options label:first-child { grid-column: 1 / -1; }
+    .draft-panel { inset-inline-end: -3rem; }
+  }
+</style>

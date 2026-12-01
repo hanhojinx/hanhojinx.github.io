@@ -21,6 +21,7 @@ const readingMinutes = estimateReadingTime(article.body ?? "");
   publishedAt={article.data.publishedAt}
   updatedAt={article.data.updatedAt}
   tags={article.data.tags}
+  toc={article.data.toc}
   canonicalUrl={article.data.canonicalUrl}
   {readingMinutes}
   {headings}

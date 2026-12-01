@@ -12,6 +12,7 @@ interface Props {
   type?: "website" | "article";
   publishedAt?: Date;
   noindex?: boolean;
+  redirectTo?: string;
 }
 
 const { title = siteConfig.title, description = siteConfig.description, canonicalPath = Astro.url.pathname, type = "website", publishedAt } = Astro.props;
@@ -31,6 +32,7 @@ const canonicalURL = new URL(canonicalPath, siteConfig.siteUrl);
     <meta name="generator" content={Astro.generator} />
     <meta name="description" content={description} />
     {Astro.props.noindex && <meta name="robots" content="noindex, nofollow" />}
+    {Astro.props.redirectTo && <meta http-equiv="refresh" content={`0;url=${Astro.props.redirectTo}`} />}
       <link rel="preconnect" href="https://fonts.googleapis.com" />
       <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="anonymous" />
       <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&family=Literata:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&display=swap" />

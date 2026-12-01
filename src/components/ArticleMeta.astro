@@ -2,17 +2,18 @@
 import { formatDate } from "../lib/format";
 
 interface Props {
-  publishedAt: Date;
+  publishedAt?: Date;
   updatedAt?: Date;
   tags?: string[];
   readingMinutes?: number;
+  live?: boolean;
 }
 
 const { publishedAt, updatedAt, tags = [], readingMinutes } = Astro.props;
 ---
 
-<div class="article-meta">
-  <span>{formatDate(publishedAt)}</span>
+<div class="article-meta" data-reader-meta={Astro.props.live ? "" : undefined} hidden={Astro.props.live}>
+  {publishedAt && <span>{formatDate(publishedAt)}</span>}
   {readingMinutes && <><span aria-hidden="true">·</span><span>{`${readingMinutes} min read`}</span></>}
   {tags.length > 0 && <><span aria-hidden="true">·</span><span>{tags.join(" · ")}</span></>}
 </div>

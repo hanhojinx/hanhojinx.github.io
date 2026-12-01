@@ -6,13 +6,14 @@ import rehypeKatex from 'rehype-katex';
 import remarkMath from 'remark-math';
 import { basePath, siteUrl } from './site.config.mjs';
 import guestbookDev from './scripts/guestbook-dev.mjs';
+import articleStudioDev from './scripts/article-studio-dev.mjs';
 
 export default defineConfig({
   site: siteUrl,
   base: basePath,
   trailingSlash: 'always',
   devToolbar: { enabled: false },
-  integrations: [sitemap(), guestbookDev()],
+  integrations: [sitemap(), guestbookDev(), articleStudioDev()],
   markdown: {
     processor: unified({
       remarkPlugins: [remarkMath],

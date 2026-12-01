@@ -1,0 +1,14 @@
+---
+import CVLayout from "../../layouts/CVLayout.astro";
+import { articleStudioUrl } from "../../../site.config.mjs";
+---
+<CVLayout title="Article Studio — Hojin's Page" noindex redirectTo={articleStudioUrl}>
+  <div lang="ko">
+    <h1>아티클 편집기</h1>
+    <p><a href={articleStudioUrl} id="open-article-studio">편집기 열기</a></p>
+  </div>
+</CVLayout>
+<script>
+  const link = document.querySelector<HTMLAnchorElement>("#open-article-studio");
+  if (link) window.location.replace(link.href);
+</script>

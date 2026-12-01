@@ -2,16 +2,17 @@
 import type { CollectionEntry } from "astro:content";
 import { estimateReadingTime, formatDate, withBase } from "../lib/format";
 
-interface Props { article: CollectionEntry<"articles">; preview?: boolean; featured?: boolean }
+interface Props { article?: CollectionEntry<"articles">; preview?: boolean; featured?: boolean }
 const { article } = Astro.props;
-const readingMinutes = estimateReadingTime(article.body ?? "");
+const data = article?.data;
+const readingMinutes = article && estimateReadingTime(article.body ?? "");
 ---
 
-<article class:list={["article-list-item", { featured: Astro.props.featured }]} lang={article.data.language}>
-  <p class="date">{formatDate(article.data.publishedAt)}</p>
-  <h3><a href={withBase(`${Astro.props.preview ? "/preview" : ""}/articles/${article.id}/`)}>{article.data.title}</a></h3>
-  <p class="description">{article.data.description}</p>
-  <p class="meta">{[...article.data.tags, `${readingMinutes} min read`].join(" · ")}</p>
+<article class:list={["article-list-item", { featured: Astro.props.featured }]} lang={data?.language} data-date={data?.publishedAt.toISOString()}>
+  <p class="date">{data && formatDate(data.publishedAt)}</p>
+  <h3><a href={article && withBase(`${Astro.props.preview ? "/preview" : ""}/articles/${article.id}/`)}>{data?.title}</a></h3>
+  <p class="description">{data?.description}</p>
+  <p class="meta">{data && [...data.tags, `${readingMinutes} min read`].join(" · ")}</p>
 </article>
 
 <style>

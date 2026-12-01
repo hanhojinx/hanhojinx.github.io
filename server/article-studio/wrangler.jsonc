@@ -1,0 +1,15 @@
+{
+  "name": "hojins-article-studio",
+  "main": "worker.mjs",
+  "account_id": "ee1c68a1dea51e42914a1fca8bf6cc16",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": true,
+  "preview_urls": false,
+  "ratelimits": [{ "name": "LOGIN_LIMITER", "namespace_id": "932101", "simple": { "limit": 5, "period": 60 } }],
+  "assets": { "directory": "../../.local/article-studio-cloud", "binding": "ASSETS", "run_worker_first": true },
+  "d1_databases": [{
+    "binding": "DB",
+    "database_name": "hojins-article-drafts",
+    "database_id": "3db7b38a-9614-4799-9616-617d5601b1b9"
+  }]
+}

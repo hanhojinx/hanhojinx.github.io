@@ -8,6 +8,7 @@ const read = path => readFileSync(join(root, path), "utf8");
 const english = read("index.html");
 assert.doesNotMatch(english, /bibliography-heading|class="sidebar"/);
 assert.ok(!existsSync(join(root, "preview")), "Local previews must never ship");
+assert.ok(!existsSync(join(root, "studio")), "The private studio must never ship to GitHub Pages");
 const sectionOrder = ["interests", "projects", "experience", "community", "education", "certifications"];
 for (let index = 1; index < sectionOrder.length; index++) {
   assert.ok(english.indexOf(`id="${sectionOrder[index - 1]}-heading"`) < english.indexOf(`id="${sectionOrder[index]}-heading"`));
@@ -30,6 +31,9 @@ assert.doesNotMatch(english, /Replace with one or two sentences/);
 assert.match(english, /Software Security and Privacy Lab/);
 assert.match(read("articles/index.html"), /Research notes, essays, memoirs, or simply just my thoughts/);
 assert.match(read("articles/index.html"), /No articles have been published yet/);
+assert.match(read("articles/index.html"), /data-feed="https:\/\/hojins-article-studio\.hanhojinx\.workers\.dev\/api\/article-studio\/publications\//);
+assert.match(read("articles/read/index.html"), /data-reader-feed="/);
+assert.match(read("write/index.html"), /http-equiv="refresh" content="0;url=https:\/\/hojins-article-studio\.hanhojinx\.workers\.dev\/studio\/articles\/editor\//);
 for (const slug of ["korean-format-sample", "a-note-on-model-provenance", "understanding-open-source-intelligence"]) {
   assert.match(readFileSync(`src/content/articles/${slug}.md`, "utf8"), /draft: true/);
   assert.ok(!existsSync(join(root, "articles", slug)), "Draft detail must not be generated");
