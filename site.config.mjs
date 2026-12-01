@@ -3,3 +3,4 @@
  */
 export const siteUrl = "https://hanhojinx.github.io";
 export const basePath = "/";
+export const guestbookApiUrl = "https://hojin-guestbook.hanhojinx.workers.dev/notes";

@@ -2,33 +2,34 @@
 import type { CollectionEntry } from "astro:content";
 import { estimateReadingTime, formatDate, withBase } from "../lib/format";
 
-interface Props { article: CollectionEntry<"articles"> }
+interface Props { article: CollectionEntry<"articles">; preview?: boolean; featured?: boolean }
 const { article } = Astro.props;
 const readingMinutes = estimateReadingTime(article.body ?? "");
 ---
 
-<article class="article-list-item">
+<article class:list={["article-list-item", { featured: Astro.props.featured }]} lang={article.data.language}>
   <p class="date">{formatDate(article.data.publishedAt)}</p>
-  <h2><a href={withBase(`/articles/${article.id}/`)}>{article.data.title}</a></h2>
+  <h3><a href={withBase(`${Astro.props.preview ? "/preview" : ""}/articles/${article.id}/`)}>{article.data.title}</a></h3>
   <p class="description">{article.data.description}</p>
   <p class="meta">{[...article.data.tags, `${readingMinutes} min read`].join(" · ")}</p>
 </article>
 
 <style>
   .article-list-item { min-width: 0; }
-  .article-list-item + .article-list-item { margin-top: 1.875rem; }
-  p, h2 { margin: 0; }
+  .article-list-item { padding-block: 2rem; border-top: 1px solid var(--color-border-light); }
+  .featured h3 { font-size: clamp(1.875rem, 3.5vw, 2.5rem); }
+  p, h3 { margin: 0; }
   .date { color: var(--color-text-tertiary); font-size: 0.8125rem; line-height: 1.5; }
-  h2 { font-size: 1.0625rem; font-weight: 550; letter-spacing: -0.01em; line-height: 1.45; margin-top: 0.3125rem; overflow-wrap: anywhere; }
-  h2 a { text-decoration: none; }
-  h2 a:hover, h2 a:focus-visible { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
-  .description { color: var(--color-text-secondary); font-size: 0.9375rem; line-height: 1.6; margin-top: 0.3125rem; }
+  h3 { font-size: 1.625rem; font-weight: 500; letter-spacing: -0.01em; line-height: 1.45; margin-top: 0.75rem; overflow-wrap: anywhere; }
+  h3 a { text-decoration: none; }
+  h3 a:hover, h3 a:focus-visible { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
+  .description { color: var(--color-text-secondary); font-size: 1.0625rem; line-height: 1.7; margin-top: 0.3125rem; }
   .meta { color: var(--color-text-tertiary); font-size: 0.8125rem; line-height: 1.5; margin-top: 0.4375rem; }
 
   @media (max-width: 760px) {
     .date,
     .meta { font-size: 0.875rem; }
-    h2 { font-size: 1.1875rem; }
+    h3 { font-size: 1.5rem; }
     .description { font-size: 1.03125rem; }
   }
 </style>

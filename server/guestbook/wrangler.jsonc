@@ -1,0 +1,14 @@
+{
+  "name": "hojin-guestbook",
+  "main": "worker.mjs",
+  "account_id": "ee1c68a1dea51e42914a1fca8bf6cc16",
+  "workers_dev": true,
+  "preview_urls": false,
+  "compatibility_date": "2026-12-01",
+  "vars": { "SITE_ORIGIN": "https://hanhojinx.github.io" },
+  "d1_databases": [{
+    "binding": "DB",
+    "database_name": "hojin-guestbook",
+    "database_id": "c5139fc5-e3ca-429c-88fb-cb9df6505f9e"
+  }]
+}

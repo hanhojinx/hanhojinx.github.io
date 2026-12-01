@@ -1,4 +1,5 @@
 ---
+import ProfileIntro from "../components/ProfileIntro.astro";
 import CVEntry from "../components/CVEntry.astro";
 import CommunityEntry from "../components/CommunityEntry.astro";
 import ProjectEntry from "../components/ProjectEntry.astro";
@@ -11,21 +12,10 @@ const { about, awards, certifications, community, education, experience, project
 
 <CVLayout page="home">
   <div class="cv-page">
-    <section class="cv-section" aria-labelledby="about-heading">
-      <SectionHeading as="h1" id="about-heading">About</SectionHeading>
-      <div class="about-copy">{about.map((paragraph) => <p>{paragraph}</p>)}</div>
-    </section>
+    <ProfileIntro />
     <section class="cv-section" aria-labelledby="interests-heading">
       <SectionHeading id="interests-heading">Research Interests</SectionHeading>
       <ul class="interests">{researchInterests.map((interest) => <li>{interest}</li>)}</ul>
-    </section>
-    <section class="cv-section" aria-labelledby="education-heading">
-      <SectionHeading id="education-heading">Education</SectionHeading>
-      <div class="entry-list">{education.map((entry) => <CVEntry entry={entry} />)}</div>
-    </section>
-    <section class="cv-section" aria-labelledby="experience-heading">
-      <SectionHeading id="experience-heading">Experience</SectionHeading>
-      <div class="entry-list">{experience.map((entry) => <CVEntry entry={entry} />)}</div>
     </section>
     {/* Temporarily hidden; retain the section and data for later use.
     {publications.length > 0 && (
@@ -41,12 +31,20 @@ const { about, awards, certifications, community, education, experience, project
         <div class="entry-list">{projects.map((project) => <ProjectEntry project={project} />)}</div>
       </section>
     )}
+    <section class="cv-section" aria-labelledby="experience-heading">
+      <SectionHeading id="experience-heading">Experience</SectionHeading>
+      <div class="entry-list">{experience.map((entry) => <CVEntry entry={entry} />)}</div>
+    </section>
     {community.length > 0 && (
       <section class="cv-section" aria-labelledby="community-heading">
         <SectionHeading id="community-heading">Community</SectionHeading>
         <div class="entry-list">{community.map((entry) => <CommunityEntry entry={entry} />)}</div>
       </section>
     )}
+    <section class="cv-section" aria-labelledby="education-heading">
+      <SectionHeading id="education-heading">Education</SectionHeading>
+      <div class="entry-list">{education.map((entry) => <CVEntry entry={entry} />)}</div>
+    </section>
     {certifications.length > 0 && (
       <section class="cv-section" aria-labelledby="certifications-heading">
         <SectionHeading id="certifications-heading">Certifications</SectionHeading>
@@ -60,9 +58,11 @@ const { about, awards, certifications, community, education, experience, project
         </div>
       </section>
     )}
+    {/* Reserved for future bibliography entries.
     <section class="cv-section" aria-labelledby="bibliography-heading">
       <SectionHeading id="bibliography-heading">Bibliography</SectionHeading>
     </section>
+    */}
     {awards.length > 0 && (
       <section class="cv-section" aria-labelledby="awards-heading">
         <SectionHeading id="awards-heading">Awards / Activities</SectionHeading>
@@ -73,7 +73,7 @@ const { about, awards, certifications, community, education, experience, project
 </CVLayout>
 
 <style>
-  .cv-section + .cv-section { margin-top: 4.5rem; }
+  .cv-section { margin-top: 5.5rem; padding-top: 1.5rem; border-top: 1px solid var(--color-border-light); }
   .about-copy { font-size: 1rem; line-height: 1.72; max-width: 40rem; }
   .about-copy p { margin: 0; }
   .about-copy p + p { margin-top: var(--space-4); }
@@ -85,6 +85,6 @@ const { about, awards, certifications, community, education, experience, project
   .certification p { color: var(--color-text-secondary); font-size: 0.9375rem; line-height: 1.65; margin: var(--space-1) 0 0; }
 
   @media (max-width: 760px) {
-    .cv-section + .cv-section { margin-top: 3.5rem; }
+    .cv-section { margin-top: 3.5rem; }
   }
 </style>

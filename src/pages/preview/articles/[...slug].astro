@@ -1,0 +1,21 @@
+---
+import { getCollection, render } from "astro:content";
+import ArticleArchive from "../../../components/ArticleArchive.astro";
+import ArticleLayout from "../../../layouts/ArticleLayout.astro";
+import CVLayout from "../../../layouts/CVLayout.astro";
+import { estimateReadingTime } from "../../../lib/format";
+export async function getStaticPaths() {
+  // Preview routes exist only in the development server, never in the published build.
+  if (!import.meta.env.DEV) return [];
+  const articles = (await getCollection("articles")).sort((a,b) => b.data.publishedAt.valueOf() - a.data.publishedAt.valueOf());
+  return [
+    { params: { slug: "list" }, props: { articles } },
+    ...articles.map(article => ({ params: { slug: article.id }, props: { article } }))
+  ];
+}
+const { article, articles } = Astro.props;
+const rendered = article ? await render(article) : undefined;
+const Content = rendered?.Content;
+---
+{article && Content ? <ArticleLayout preview language={article.data.language} title={article.data.title} description={article.data.description} publishedAt={article.data.publishedAt} updatedAt={article.data.updatedAt} tags={article.data.tags} readingMinutes={estimateReadingTime(article.body ?? "")} headings={rendered!.headings}><Content /></ArticleLayout> :
+<CVLayout page="articles" preview title="Local article preview"><ArticleArchive articles={articles} preview /></CVLayout>}

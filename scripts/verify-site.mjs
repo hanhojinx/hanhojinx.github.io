@@ -6,6 +6,13 @@ import vm from "node:vm";
 const root = resolve("dist");
 const read = path => readFileSync(join(root, path), "utf8");
 const english = read("index.html");
+assert.doesNotMatch(english, /bibliography-heading|class="sidebar"/);
+assert.ok(!existsSync(join(root, "preview")), "Local previews must never ship");
+const sectionOrder = ["interests", "projects", "experience", "community", "education", "certifications"];
+for (let index = 1; index < sectionOrder.length; index++) {
+  assert.ok(english.indexOf(`id="${sectionOrder[index - 1]}-heading"`) < english.indexOf(`id="${sectionOrder[index]}-heading"`));
+}
+assert.match(english, /Primary navigation/);
 assert.doesNotMatch(english, /publications-heading|Sample Publication Title/);
 assert.match(readFileSync("src/data/cv.ts", "utf8"), /Sample Publication Title/);
 assert.match(readFileSync("src/pages/index.astro", "utf8"), /publications-heading/);

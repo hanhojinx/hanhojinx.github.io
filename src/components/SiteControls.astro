@@ -39,7 +39,7 @@ const themeLabel = "Switch to dark mode";
   syncTheme();
 </script>
 <style>
-  .site-controls { display: flex; justify-content: flex-end; gap: 0.5rem; margin-inline: auto; padding-top: 1.25rem; width: min(calc(100% - 3rem), var(--content-width)); }
+  .site-controls { display: flex; flex: 0 0 auto; }
   .round-control { display: inline-flex; align-items: center; justify-content: center; flex: 0 0 44px; width: 44px; height: 44px; padding: 0; border: 1px solid var(--color-border); border-radius: 50%; background: transparent; color: var(--color-text-secondary); cursor: pointer; font-family: var(--font-sans); font-size: 0.75rem; font-weight: 600; letter-spacing: 0.02em; line-height: 1; text-decoration: none; transition: background-color 120ms ease, color 120ms ease, border-color 120ms ease; -webkit-tap-highlight-color: transparent; }
   .round-control svg { width: 20px; height: 20px; }
   .sun-icon { display: none; }
@@ -51,6 +51,6 @@ const themeLabel = "Switch to dark mode";
   .round-control:active { background: var(--color-code-bg); color: var(--color-text); }
   .round-control:focus-visible { outline: 2px solid var(--color-text); outline-offset: 3px; }
   @media (max-width: 760px) {
-    .site-controls { width: min(calc(100% - 2.5rem), 42.5rem); padding-top: 0.75rem; }
+    .site-controls { flex: 0 0 auto; }
   }
 </style>

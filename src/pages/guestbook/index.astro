@@ -1,0 +1,95 @@
+---
+import CVLayout from "../../layouts/CVLayout.astro";
+import { profile } from "../../config/profile";
+import { withBase } from "../../lib/format";
+import { guestbookApiUrl } from "../../../site.config.mjs";
+
+const service = import.meta.env.PUBLIC_GUESTBOOK_API || guestbookApiUrl;
+const endpoint = import.meta.env.DEV ? withBase("/api/guestbook/") : (/^https:\/\//.test(service) ? service : "");
+---
+<CVLayout page="guestbook" title="Guestbook — Hojin's Page" description="A public conversation with anonymous notes and replies.">
+  <div class="guestbook" data-endpoint={endpoint} data-host={profile.name}>
+    <h1>Guestbook</h1>
+    {import.meta.env.DEV && <p class="preview-label">Local preview · Messages are shared only in this preview.</p>}
+    <section class="chat" aria-label="Guestbook conversation">
+      <header class="chat-header">
+        <img src={withBase(profile.portrait)} alt="" width="48" height="48" />
+        <div class="chat-identity"><h2>{profile.name}</h2><p>Public conversation · Anonymous posting</p></div>
+        <button id="refresh-notes" type="button" disabled>Refresh</button>
+      </header>
+
+      <div id="chat-history" class="chat-history" tabindex="0" role="region" aria-label="Messages, oldest first">
+        <p id="feed-status" role="status">{endpoint ? "Loading messages…" : "The guestbook is not open yet."}</p>
+        <ol id="notes-list" class="notes-list" aria-label="Conversation messages"></ol>
+      </div>
+
+      <form id="guestbook-form" method="post">
+        <label for="message" class="sr-only">Your message</label>
+        <div class="composer">
+          <textarea id="message" name="message" rows="2" required maxlength="1000" placeholder="Say hello or ask a question…" aria-describedby="public-notice" autocomplete="off" disabled={!endpoint}></textarea>
+          <button id="send-note" type="submit" disabled>Send <span aria-hidden="true">↗</span></button>
+        </div>
+        <input type="text" class="bot-field" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" />
+        <div class="composer-meta">
+          <p id="public-notice">No login needed. Sent messages are public.</p>
+          <output id="note-count" for="message" aria-live="off">0 / 1,000</output>
+        </div>
+        <p id="send-status" role="status"></p>
+        <noscript><p>Please enable JavaScript to send and read messages.</p></noscript>
+      </form>
+    </section>
+  </div>
+</CVLayout>
+<script>
+  import "../../scripts/guestbook";
+</script>
+<style>
+  .guestbook { max-width: 48rem; margin-inline: auto; }
+  h1 { font-size: clamp(2.75rem, 6vw, 4rem); font-weight: 500; letter-spacing: -0.045em; line-height: 1.15; margin: 0 0 1.75rem; }
+  .chat { border: 1px solid var(--color-border); border-radius: 1.125rem; }
+  .chat-header { display: flex; align-items: center; gap: 0.875rem; border-bottom: 1px solid var(--color-border-light); padding: 1rem 1.25rem; }
+  .chat-header img { border-radius: 50%; object-fit: cover; flex: 0 0 48px; }
+  .chat-identity { flex: 1; }
+  .chat-identity h2 { font-size: 1.125rem; margin: 0; line-height: 1.4; font-weight: 550; }
+  .chat-identity p, .preview-label, .composer-meta, button { font: 0.8125rem/1.5 "IBM Plex Sans", "Noto Sans KR", sans-serif; }
+  .chat-identity p, .preview-label, .composer-meta { color: var(--color-text-secondary); margin: 0; }
+  .preview-label { margin-bottom: 0.75rem; }
+  .chat-history { height: clamp(14rem, 40svh, 31rem); overflow-y: auto; overscroll-behavior-y: contain; padding: 1rem 1.25rem; }
+  .chat-history:focus-visible { outline: 2px solid var(--color-text-secondary); outline-offset: -2px; }
+  #feed-status { margin: 1rem 0; text-align: center; color: var(--color-text-secondary); }
+  #feed-status:empty, #send-status:empty { margin: 0; }
+  .notes-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 1.125rem; }
+  .notes-list :global(.chat-day) { text-align: center; color: var(--color-text-secondary); font: 0.75rem/1.5 "IBM Plex Sans", sans-serif; padding-block: 0.4rem; }
+  .notes-list :global(.chat-turn) { display: flex; flex-direction: column; align-items: flex-start; gap: 0.75rem; }
+  .notes-list :global(.bubble) { max-width: min(84%, 33rem); min-width: 0; }
+  .notes-list :global(.bubble--host), .notes-list :global(.bubble--own) { align-self: flex-end; }
+  .notes-list :global(.bubble-label) { color: var(--color-text-secondary); font: 0.75rem/1.5 "IBM Plex Sans", "Noto Sans KR", sans-serif; margin: 0 0 0.25rem; overflow-wrap: anywhere; }
+  .notes-list :global(.bubble--host .bubble-label), .notes-list :global(.bubble--own .bubble-label) { text-align: end; }
+  .notes-list :global(.bubble-text) { background: var(--color-code-bg); color: var(--color-text); white-space: pre-wrap; overflow-wrap: anywhere; font-size: 1rem; line-height: 1.65; margin: 0; padding: 0.65rem 0.95rem; border-radius: 1rem 1rem 1rem 0.3rem; }
+  .notes-list :global(.bubble--own .bubble-text) { border-radius: 1rem 1rem 0.3rem 1rem; }
+  .notes-list :global(.bubble--host .bubble-text) { background: var(--color-text); color: var(--color-bg); border-radius: 1rem 1rem 0.3rem 1rem; }
+  form { border-top: 1px solid var(--color-border-light); padding: 1rem 1.25rem; }
+  .composer { display: flex; gap: 0.5rem; align-items: end; border: 1px solid var(--color-border); border-radius: 1.25rem; padding: 0.25rem; }
+  .composer:focus-within { border-color: var(--color-text-secondary); }
+  textarea { flex: 1; min-width: 0; min-height: 48px; max-height: 10rem; resize: vertical; display: block; border: 0; background: transparent; color: var(--color-text); font: 1rem/1.5 var(--font-serif); padding: 0.6rem; }
+  textarea::placeholder { color: var(--color-text-tertiary); }
+  textarea:focus { outline: none; }
+  button { cursor: pointer; min-height: 44px; border: 0; background: transparent; color: var(--color-text-secondary); padding-inline: 0.5rem; }
+  #refresh-notes:hover:not(:disabled) { text-decoration: underline; }
+  #send-note { flex: none; border-radius: 1rem; padding-inline: 1rem; background: var(--color-text); color: var(--color-bg); }
+  #send-note:hover:not(:disabled) { opacity: 0.85; }
+  button:disabled { opacity: 0.5; cursor: default; }
+  .composer-meta { display: flex; justify-content: space-between; gap: 0.3rem 0.75rem; align-items: baseline; flex-wrap: wrap; margin-top: 0.5rem; font-size: 0.75rem; }
+  .composer-meta p { margin: 0; }
+  #send-status { color: var(--color-text-secondary); margin: 0.5rem 0 0; font-size: 0.875rem; }
+  .bot-field, .sr-only { position: absolute; width: 1px; height: 1px; clip-path: inset(50%); overflow: hidden; }
+  @media(max-width: 760px) {
+    h1 { margin-bottom: 1rem; }
+    .chat-history { height: clamp(11rem, 35svh, 22rem); }
+    .chat-header, .chat-history, form { padding-inline: 0.75rem; }
+    .chat-header { gap: 0.5rem; }
+    .chat-header img { width: 38px; height: 38px; flex-basis: 38px; }
+    .chat-identity p { font-size: 0.75rem; }
+    #send-note { padding-inline: 0.65rem; }
+  }
+</style>

@@ -1,0 +1,34 @@
+---
+import type { CollectionEntry } from "astro:content";
+import ArticleListItem from "./ArticleListItem.astro";
+interface Props { articles: CollectionEntry<"articles">[]; preview?: boolean }
+const { articles, preview = false } = Astro.props;
+const featured = articles.find(article => article.data.featured);
+const remaining = articles.filter(article => article !== featured);
+const years = [...new Set(remaining.map(article => article.data.publishedAt.getUTCFullYear()))];
+---
+<div class="archive">
+  <header class="archive-header">
+    <h1>Articles</h1>
+    <p>Research notes, essays, memoirs, or simply just my thoughts</p>
+  </header>
+  {articles.length === 0 && <p class="empty-state">No articles have been published yet.</p>}
+  {featured && <section class="featured-section" aria-labelledby="featured-heading">
+    <h2 id="featured-heading" class="group-label">Selected writing</h2>
+    <ArticleListItem article={featured} {preview} featured />
+  </section>}
+  {years.map(year => <section class="year-group" aria-labelledby={`year-${year}`}>
+    <h2 id={`year-${year}`} class="group-label">{year}</h2>
+    {remaining.filter(article => article.data.publishedAt.getUTCFullYear() === year).map(article => <ArticleListItem {article} {preview} />)}
+  </section>)}
+</div>
+<style>
+  .archive { max-width: 52rem; margin-inline: auto; }
+  .archive-header { margin-bottom: 4rem; }
+  h1 { font-size: clamp(2.75rem, 6vw, 4rem); font-weight: 500; letter-spacing: -0.045em; line-height: 1.12; margin: 0; }
+  .archive-header p { color: var(--color-text-secondary); font-size: 1.1875rem; line-height: 1.65; max-width: 35rem; margin: 1.25rem 0 0; }
+  .empty-state { border-top: 1px solid var(--color-border-light); padding-block: 2rem; color: var(--color-text-secondary); font-size: 1.0625rem; }
+  .group-label { color: var(--color-text-secondary); font-size: 0.875rem; font-weight: 500; margin: 0 0 1rem; }
+  .year-group + .year-group, .featured-section + .year-group { margin-top: 3rem; }
+  @media (max-width: 760px) { .archive-header { margin-bottom: 3rem; } .archive-header p { font-size: 1.125rem; } }
+</style>

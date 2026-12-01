@@ -5,6 +5,7 @@ const { entry } = Astro.props;
 ---
 <article class="community-entry">
   <p class="period">{entry.period}</p>
+  <div class="entry-body">
   <h3>{entry.name}</h3>
   {entry.description && <p class="description">{entry.description}</p>}
   {entry.roles && (
@@ -18,15 +19,17 @@ const { entry } = Astro.props;
       ))}
     </div>
   )}
+  </div>
 </article>
 <style>
-  .community-entry { min-width: 0; }
+  .community-entry { min-width: 0; display: grid; grid-template-columns: 10rem minmax(0, 1fr); gap: 1.5rem; }
   .community-entry + .community-entry { margin-top: 2.125rem; }
   p, h3, h4 { margin: 0; }
   .period { color: var(--color-text-tertiary); font-size: 0.8125rem; line-height: 1.5; margin-bottom: 0.4375rem; }
-  h3 { font-size: 1rem; font-weight: 550; line-height: 1.45; }
+  h3 { font-size: 1.0625rem; font-weight: 550; line-height: 1.45; }
   h4 { font-size: 0.9375rem; font-weight: 550; line-height: 1.5; }
   .description { color: var(--color-text-secondary); font-size: 0.9375rem; line-height: 1.65; margin-top: 0.5625rem; max-width: 38rem; }
   .roles { border-left: 1px solid var(--color-border-light); margin-top: 1.125rem; padding-left: 1.125rem; }
   .role + .role { margin-top: 1.5rem; }
+@media (max-width: 760px) { .community-entry { grid-template-columns: 1fr; gap: 0.25rem; } }
 </style>

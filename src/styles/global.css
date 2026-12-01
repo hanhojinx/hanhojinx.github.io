@@ -3,7 +3,7 @@
   --color-surface: #f8f8f5;
   --color-text: #191918;
   --color-text-secondary: #5f5f5a;
-  --color-text-tertiary: #8a8a84;
+  --color-text-tertiary: #72726b;
   --color-link: #242422;
   --color-link-hover: #000000;
   --color-border: #dadad4;
@@ -14,7 +14,7 @@
   --font-serif: "Literata", "Iropke Batang", Georgia, serif;
   --font-mono: "JetBrains Mono", "SFMono-Regular", Consolas, "Liberation Mono", monospace;
 
-  --content-width: 65rem;
+  --content-width: 68rem;
   --sidebar-width: 14rem;
   --main-width: 43.75rem;
   --column-gap: 5.25rem;
@@ -97,7 +97,7 @@ a {
 
 a:hover { color: var(--color-link-hover); }
 
-a:focus-visible {
+a:focus-visible, button:focus-visible, summary:focus-visible {
   outline: 2px solid currentColor;
   outline-offset: 3px;
 }
@@ -111,9 +111,9 @@ img { max-width: 100%; }
 
 .section-heading {
   color: var(--color-text-secondary);
-  font-size: 0.75rem;
+  font-size: 0.8125rem;
   font-weight: 600;
-  letter-spacing: 0.065em;
+  letter-spacing: 0.08em;
   line-height: 1.4;
   margin: 0 0 1.375rem;
   text-transform: uppercase;
