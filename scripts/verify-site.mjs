@@ -9,7 +9,7 @@ const english = read("index.html");
 assert.doesNotMatch(english, /bibliography-heading|class="sidebar"/);
 assert.ok(!existsSync(join(root, "preview")), "Local previews must never ship");
 assert.ok(!existsSync(join(root, "studio")), "The private studio must never ship to GitHub Pages");
-const sectionOrder = ["interests", "projects", "experience", "community", "education", "certifications"];
+const sectionOrder = ["interests", "education", "projects", "experience", "community", "certifications"];
 for (let index = 1; index < sectionOrder.length; index++) {
   assert.ok(english.indexOf(`id="${sectionOrder[index - 1]}-heading"`) < english.indexOf(`id="${sectionOrder[index]}-heading"`));
 }

@@ -17,6 +17,10 @@ const { about, awards, certifications, community, education, experience, project
       <SectionHeading id="interests-heading">Research Interests</SectionHeading>
       <ul class="interests">{researchInterests.map((interest) => <li>{interest}</li>)}</ul>
     </section>
+    <section class="cv-section" aria-labelledby="education-heading">
+      <SectionHeading id="education-heading">Education</SectionHeading>
+      <div class="entry-list">{education.map((entry) => <CVEntry entry={entry} />)}</div>
+    </section>
     {/* Temporarily hidden; retain the section and data for later use.
     {publications.length > 0 && (
       <section class="cv-section" aria-labelledby="publications-heading">
@@ -41,10 +45,6 @@ const { about, awards, certifications, community, education, experience, project
         <div class="entry-list">{community.map((entry) => <CommunityEntry entry={entry} />)}</div>
       </section>
     )}
-    <section class="cv-section" aria-labelledby="education-heading">
-      <SectionHeading id="education-heading">Education</SectionHeading>
-      <div class="entry-list">{education.map((entry) => <CVEntry entry={entry} />)}</div>
-    </section>
     {certifications.length > 0 && (
       <section class="cv-section" aria-labelledby="certifications-heading">
         <SectionHeading id="certifications-heading">Certifications</SectionHeading>
