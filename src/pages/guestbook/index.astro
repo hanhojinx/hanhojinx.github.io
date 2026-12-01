@@ -71,19 +71,19 @@ const endpoint = import.meta.env.DEV ? withBase("/api/guestbook/") : (/^https:\/
   .chat-header img { border-radius: 50%; object-fit: cover; flex: 0 0 48px; }
   .chat-identity { flex: 1; }
   .chat-identity h2 { font-size: 1.125rem; margin: 0; line-height: 1.4; font-weight: 550; }
-  .chat-identity p, .preview-label { font: 0.8125rem/1.5 "IBM Plex Sans", "Noto Sans KR", sans-serif; color: var(--color-text-secondary); margin: 0; }
+  .chat-identity p, .preview-label { font: 0.8125rem/1.5 var(--font-ui); color: var(--color-text-secondary); margin: 0; }
   .preview-label { margin-bottom: 0.75rem; }
   .chat-history { height: clamp(14rem, 40svh, 31rem); overflow-y: auto; overscroll-behavior-y: contain; padding: 1rem 1.25rem; }
   .chat-history:focus-visible { outline: 2px solid var(--color-text-secondary); outline-offset: -2px; }
   #feed-status { margin: 1rem 0; text-align: center; color: var(--color-text-secondary); }
   #feed-status:empty, #send-status:empty { margin: 0; }
   .notes-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 1.125rem; }
-  .notes-list :global(.chat-day) { text-align: center; color: var(--color-text-secondary); font: 0.75rem/1.5 "IBM Plex Sans", "Noto Sans KR", sans-serif; padding-block: 0.4rem; }
+  .notes-list :global(.chat-day) { text-align: center; color: var(--color-text-secondary); font: 0.75rem/1.5 var(--font-ui); padding-block: 0.4rem; }
   .notes-list :global(.chat-turn) { display: flex; flex-direction: column; align-items: flex-start; gap: 0.75rem; }
   .notes-list :global(.bubble) { max-width: min(84%, 33rem); min-width: 0; }
   .notes-list :global(.bubble--visitor) { align-self: flex-end; }
   .notes-list :global(.bubble--host) { align-self: flex-start; }
-  .notes-list :global(.bubble-label) { color: var(--color-text-secondary); font: 0.75rem/1.5 "IBM Plex Sans", "Noto Sans KR", sans-serif; margin: 0 0 0.25rem; overflow-wrap: anywhere; }
+  .notes-list :global(.bubble-label) { color: var(--color-text-secondary); font: 0.75rem/1.5 var(--font-ui); margin: 0 0 0.25rem; overflow-wrap: anywhere; }
   .notes-list :global(.bubble--visitor .bubble-label) { text-align: end; }
   .notes-list :global(.bubble-text) { background: var(--color-code-bg); color: var(--color-text); white-space: pre-wrap; overflow-wrap: anywhere; font-size: 1rem; line-height: 1.65; margin: 0; padding: 0.65rem 0.95rem; border-radius: 1rem 1rem 1rem 0.3rem; }
   .notes-list :global(.bubble--visitor .bubble-text) { border-radius: 1rem 1rem 0.3rem 1rem; }

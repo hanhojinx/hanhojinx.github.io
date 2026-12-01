@@ -24,8 +24,14 @@ assert.equal(readFileSync("README.md", "utf8").trim(), "Personal Page Repo");
 assert.match(english, /<html lang="en"/);
 assert.match(english, /family=IBM\+Plex\+Sans/);
 assert.match(english, /family=Literata/);
-assert.match(english, /family=Noto\+Sans\+KR/);
+assert.match(english, /\/fonts\/pretendard\/font\.css/);
+assert.doesNotMatch(english, /family=Noto\+Sans\+KR/);
 assert.match(english, /\/fonts\/iropke-batang\/font.css/);
+const koreanFont = read("fonts/pretendard/font.css");
+assert.match(koreanFont, /font-family: 'Pretendard Variable'/);
+for (const match of koreanFont.matchAll(/url\(\.\/([^)]*\.woff2)\)/g)) {
+  assert.ok(existsSync(join(root, "fonts/pretendard", match[1])), `Missing Pretendard subset: ${match[1]}`);
+}
 assert.ok(!existsSync(join(root, "ko")), "KO routes must not be generated");
 assert.doesNotMatch(english, /Replace with one or two sentences/);
 assert.match(english, /Software Security and Privacy Lab/);
@@ -40,8 +46,10 @@ for (const slug of ["korean-format-sample", "a-note-on-model-provenance", "under
   for (const file of ["articles/index.html", "rss.xml", "sitemap-0.xml"]) assert.ok(!read(file).includes(slug), `Draft leaked in ${file}`);
 }
 const css = readFileSync("src/styles/global.css", "utf8");
-assert.match(css, /"IBM Plex Sans", "Noto Sans KR"/);
-assert.match(css, /"Literata", "Iropke Batang"/);
+assert.match(css, /--font-ko: "Pretendard Variable"/);
+assert.match(css, /"IBM Plex Sans", var\(--font-ko\)/);
+assert.match(css, /"Literata", var\(--font-ko\)/);
+assert.doesNotMatch(css, /Noto Sans KR|Iropke Batang/);
 const init = english.match(/<script>([\s\S]*?color-theme[\s\S]*?)<\/script>/)?.[1];
 assert.ok(init, "Theme initialization is rendered in head");
 for (const stored of [null, "light", "dark", "invalid"]) {

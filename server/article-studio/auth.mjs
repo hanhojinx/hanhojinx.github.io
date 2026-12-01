@@ -1,4 +1,5 @@
 import { createRemoteJWKSet, jwtVerify } from "jose";
+import { pretendardStylesheet } from "../../site.config.mjs";
 
 export const loginPath = "/auth/login/";
 export const setupPath = "/auth/setup/";
@@ -119,8 +120,9 @@ function credentialPage(setup, message = "", status = 200) {
 <html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light dark">
 <title>${title} — Hojin's Page</title>
+<link rel="stylesheet" href="${pretendardStylesheet}">
 <style>
-  :root { color-scheme: light dark; font-family: system-ui, "Malgun Gothic", sans-serif; }
+  :root { color-scheme: light dark; font-family: "Pretendard Variable", system-ui, sans-serif; }
   body { margin: 0; background: #f9f8f5; color: #22252a; }
   main { box-sizing: border-box; margin-inline: auto; padding: clamp(3rem, 12vh, 8rem) 1.5rem 3rem; max-width: 26rem; }
   h1 { font-size: 1.55rem; line-height: 1.4; margin: 0 0 1.5rem; }
@@ -151,7 +153,7 @@ function credentialPage(setup, message = "", status = 200) {
     headers: {
       ...privateHeaders,
       "Content-Type": "text/html; charset=utf-8",
-      "Content-Security-Policy": "default-src 'none'; style-src 'unsafe-inline'; form-action 'self'; base-uri 'none'; frame-ancestors 'none'",
+      "Content-Security-Policy": "default-src 'none'; style-src 'self' 'unsafe-inline'; font-src 'self'; form-action 'self'; base-uri 'none'; frame-ancestors 'none'",
       ...(status === 429 && { "Retry-After": String(loginRefillSeconds) }),
     },
   });

@@ -7,3 +7,4 @@ export const guestbookApiUrl = "https://hojin-guestbook.hanhojinx.workers.dev/no
 export const articleStudioOrigin = "https://hojins-article-studio.hanhojinx.workers.dev";
 export const articleStudioUrl = articleStudioOrigin + "/studio/articles/editor/";
 export const articlePublicationsApiUrl = articleStudioOrigin + "/api/article-studio/publications/";
+export const pretendardStylesheet = "/fonts/pretendard/font.css";

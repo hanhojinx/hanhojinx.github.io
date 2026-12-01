@@ -1,5 +1,4 @@
 ---
-import "pretendard/dist/web/variable/pretendardvariable-dynamic-subset.css";
 import "katex/dist/katex.min.css";
 import BaseLayout from "../../../layouts/BaseLayout.astro";
 import SiteControls from "../../../components/SiteControls.astro";
@@ -132,7 +131,7 @@ const cloud = import.meta.env.PUBLIC_ARTICLE_STUDIO_CLOUD === "1";
 </script>
 <style>
   .studio {
-    --editor-font: "Pretendard Variable", Pretendard, "Noto Sans KR", sans-serif;
+    --editor-font: var(--font-ko), sans-serif;
     --publish-bg: #1b6250;
     --publish-fg: #fff;
     min-height: 100svh;

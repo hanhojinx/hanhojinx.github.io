@@ -1,3 +1,4 @@
+import { pretendardStylesheet } from "../../site.config.mjs";
 import {
   credentialRequest, loginPath, logout, logoutPath, privateHeaders, redirect, setupPath, signedIn,
   studioPath,
@@ -7,6 +8,7 @@ import { idPattern, publicationApi, publishApi, publishDraft, readPublications }
 const draftApi = "/api/article-studio/drafts/";
 const draftFields = "d.document, d.revision, d.saved_at, p.revision AS published_revision";
 const draftTable = " FROM article_drafts d LEFT JOIN article_publications p ON p.id = d.id";
+const fontSubset = /^\/fonts\/pretendard\/woff2-dynamic-subset\/PretendardVariable\.subset\.\d+\.woff2$/;
 
 function json(data, status = 200) {
   return Response.json(data, { status, headers: privateHeaders });
@@ -80,6 +82,10 @@ export default {
     const url = new URL(request.url);
     const path = url.pathname;
     if (path === publicationApi) return readPublications(request, env, url);
+    if ((request.method === "GET" || request.method === "HEAD")
+      && (path === pretendardStylesheet || fontSubset.test(path))) {
+      return env.ASSETS.fetch(request);
+    }
     try {
       if (path === setupPath || path === loginPath) return await credentialRequest(request, env, url);
       if (path === logoutPath) return await logout(request, env, url);
