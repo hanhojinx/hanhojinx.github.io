@@ -8,10 +8,9 @@ const status = document.querySelector<HTMLElement>("#send-status")!;
 const feedStatus = document.querySelector<HTMLElement>("#feed-status")!;
 const history = document.querySelector<HTMLElement>("#chat-history")!;
 const list = document.querySelector<HTMLElement>("#notes-list")!;
-const count = document.querySelector<HTMLElement>("#note-count")!;
 const ownNotes = new Set<string>();
-const dayFormat = new Intl.DateTimeFormat("en-US", { dateStyle: "medium" });
-const timeFormat = new Intl.DateTimeFormat("en-US", { timeStyle: "short" });
+const dayFormat = new Intl.DateTimeFormat("ko-KR", { dateStyle: "long" });
+const timeFormat = new Intl.DateTimeFormat("ko-KR", { timeStyle: "short" });
 let sending = false;
 let loading: Promise<void> | undefined;
 let rendered = "";
@@ -46,8 +45,8 @@ function render(notes: Note[], jumpToLatest: boolean) {
       }
       const turn = text("li", "chat-turn", "");
       const mine = ownNotes.has(note.id);
-      turn.append(bubble((mine ? "You (anonymous)" : "Anonymous") + " · " + timeFormat.format(date), note.message, mine ? "bubble--own" : ""));
-      if (note.reply) turn.append(bubble(root.dataset.host || "Host", note.reply, "bubble--host"));
+      turn.append(bubble((mine ? "나 (익명)" : "익명") + " · " + timeFormat.format(date), note.message, mine ? "bubble--own" : ""));
+      if (note.reply) turn.append(bubble(root.dataset.host || "운영자", note.reply, "bubble--host"));
       contents.append(turn);
     }
     list.replaceChildren(contents);
@@ -56,8 +55,7 @@ function render(notes: Note[], jumpToLatest: boolean) {
 }
 
 function update() {
-  count.textContent = message.value.length.toLocaleString("en-US") + " / 1,000";
-  send.disabled = !endpoint || sending || !message.value.trim() || message.value.length > 1000;
+  send.disabled = !endpoint || sending || !message.value.trim() || message.value.length > message.maxLength;
 }
 
 function load(jumpToLatest = false) {
@@ -70,9 +68,9 @@ function load(jumpToLatest = false) {
       const data = await response.json();
       if (!Array.isArray(data.notes)) throw new Error();
       render(data.notes, jumpToLatest);
-      feedStatus.textContent = data.notes.length ? "" : "No messages yet. Say hello to start the conversation.";
+      feedStatus.textContent = data.notes.length ? "" : "아직 메시지를 남긴 사람이 없어요...";
     } catch {
-      feedStatus.textContent = "Couldn’t load messages. Try Refresh.";
+      feedStatus.textContent = "메시지를 불러오지 못했어요. 새로고침해 주세요.";
     } finally {
       refresh.disabled = false;
       loading = undefined;
@@ -89,7 +87,7 @@ form.addEventListener("submit", async event => {
   sending = true;
   update();
   message.readOnly = true;
-  status.textContent = "Sending…";
+  status.textContent = "메시지를 보내는 중…";
   try {
     const response = await fetch(endpoint, {
       method: "POST",
@@ -98,19 +96,21 @@ form.addEventListener("submit", async event => {
       signal: AbortSignal.timeout(12000),
       credentials: "omit",
     });
-    const result = await response.json();
     if (!response.ok) {
-      status.textContent = result.error || "Couldn’t send the message. Try again.";
+      status.textContent = response.status === 429
+        ? "메시지를 다시 보내려면 1분 정도 기다려 주세요."
+        : "메시지를 보내지 못했어요. 다시 시도해 주세요.";
       return;
     }
+    const result = await response.json();
     if (!result.note?.id) throw new Error();
     ownNotes.add(result.note.id);
     message.value = "";
-    status.textContent = "Sent.";
+    status.textContent = "메시지를 보냈어요.";
     if (loading) await loading;
     await load(true);
   } catch {
-    status.textContent = "Couldn’t confirm delivery. Refresh the conversation before trying again.";
+    status.textContent = "전송 여부를 확인하지 못했어요. 다시 보내기 전에 새로고침해 주세요.";
   } finally {
     sending = false;
     message.readOnly = false;

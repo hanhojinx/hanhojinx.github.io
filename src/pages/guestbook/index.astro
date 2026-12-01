@@ -7,35 +7,41 @@ import { guestbookApiUrl } from "../../../site.config.mjs";
 const service = import.meta.env.PUBLIC_GUESTBOOK_API || guestbookApiUrl;
 const endpoint = import.meta.env.DEV ? withBase("/api/guestbook/") : (/^https:\/\//.test(service) ? service : "");
 ---
-<CVLayout page="guestbook" title="Guestbook — Hojin's Page" description="A public conversation with anonymous notes and replies.">
-  <div class="guestbook" data-endpoint={endpoint} data-host={profile.name}>
-    <h1>Guestbook</h1>
-    {import.meta.env.DEV && <p class="preview-label">Local preview · Messages are shared only in this preview.</p>}
-    <section class="chat" aria-label="Guestbook conversation">
+<CVLayout page="guestbook" title="방명록 — 호진의 페이지" description="익명 메시지와 답글을 읽을 수 있는 공개 방명록입니다.">
+  <div class="guestbook" data-endpoint={endpoint} data-host={profile.koreanName} lang="ko">
+    <h1>방명록</h1>
+    {import.meta.env.DEV && <p class="preview-label">로컬 미리보기 · 이 화면에서 보낸 메시지는 운영 사이트에 올라가지 않습니다.</p>}
+    <section class="chat" aria-label="방명록 대화">
       <header class="chat-header">
         <img src={withBase(profile.portrait)} alt="" width="48" height="48" />
-        <div class="chat-identity"><h2>{profile.name}</h2><p>Public conversation · Anonymous posting</p></div>
-        <button id="refresh-notes" type="button" disabled>Refresh</button>
+        <div class="chat-identity"><h2>{profile.koreanName}</h2><p>하고픈 말을 자유롭게 남겨주세요!</p></div>
+        <button id="refresh-notes" class="icon-button" type="button" aria-label="새로고침" title="새로고침" disabled>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M20 5v5h-5" />
+            <path d="M19.9 10a8 8 0 1 0 .1 4.4" />
+          </svg>
+        </button>
       </header>
 
-      <div id="chat-history" class="chat-history" tabindex="0" role="region" aria-label="Messages, oldest first">
-        <p id="feed-status" role="status">{endpoint ? "Loading messages…" : "The guestbook is not open yet."}</p>
-        <ol id="notes-list" class="notes-list" aria-label="Conversation messages"></ol>
+      <div id="chat-history" class="chat-history" tabindex="0" role="region" aria-label="시간순 대화 내역">
+        <p id="feed-status" role="status">{endpoint ? "메시지를 불러오는 중…" : "아직 방명록이 열리지 않았어요."}</p>
+        <ol id="notes-list" class="notes-list" aria-label="방명록 메시지"></ol>
       </div>
 
       <form id="guestbook-form" method="post">
-        <label for="message" class="sr-only">Your message</label>
+        <label for="message" class="sr-only">메시지 입력</label>
         <div class="composer">
-          <textarea id="message" name="message" rows="2" required maxlength="1000" placeholder="Say hello or ask a question…" aria-describedby="public-notice" autocomplete="off" disabled={!endpoint}></textarea>
-          <button id="send-note" type="submit" disabled>Send <span aria-hidden="true">↗</span></button>
+          <textarea id="message" name="message" rows="2" required maxlength="1000" placeholder="모든 메시지나 질문은 익명으로 남겨집니다" autocomplete="off" disabled={!endpoint}></textarea>
+          <button id="send-note" class="icon-button" type="submit" aria-label="메시지 보내기" title="메시지 보내기" disabled>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="m21 3-6.2 18-3.9-8-8-3.9L21 3Z" />
+              <path d="m10.9 13 10.1-10" />
+            </svg>
+          </button>
         </div>
         <input type="text" class="bot-field" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" />
-        <div class="composer-meta">
-          <p id="public-notice">No login needed. Sent messages are public.</p>
-          <output id="note-count" for="message" aria-live="off">0 / 1,000</output>
-        </div>
         <p id="send-status" role="status"></p>
-        <noscript><p>Please enable JavaScript to send and read messages.</p></noscript>
+        <noscript><p>메시지를 읽고 보내려면 자바스크립트를 켜 주세요.</p></noscript>
       </form>
     </section>
   </div>
@@ -51,15 +57,14 @@ const endpoint = import.meta.env.DEV ? withBase("/api/guestbook/") : (/^https:\/
   .chat-header img { border-radius: 50%; object-fit: cover; flex: 0 0 48px; }
   .chat-identity { flex: 1; }
   .chat-identity h2 { font-size: 1.125rem; margin: 0; line-height: 1.4; font-weight: 550; }
-  .chat-identity p, .preview-label, .composer-meta, button { font: 0.8125rem/1.5 "IBM Plex Sans", "Noto Sans KR", sans-serif; }
-  .chat-identity p, .preview-label, .composer-meta { color: var(--color-text-secondary); margin: 0; }
+  .chat-identity p, .preview-label { font: 0.8125rem/1.5 "IBM Plex Sans", "Noto Sans KR", sans-serif; color: var(--color-text-secondary); margin: 0; }
   .preview-label { margin-bottom: 0.75rem; }
   .chat-history { height: clamp(14rem, 40svh, 31rem); overflow-y: auto; overscroll-behavior-y: contain; padding: 1rem 1.25rem; }
   .chat-history:focus-visible { outline: 2px solid var(--color-text-secondary); outline-offset: -2px; }
   #feed-status { margin: 1rem 0; text-align: center; color: var(--color-text-secondary); }
   #feed-status:empty, #send-status:empty { margin: 0; }
   .notes-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 1.125rem; }
-  .notes-list :global(.chat-day) { text-align: center; color: var(--color-text-secondary); font: 0.75rem/1.5 "IBM Plex Sans", sans-serif; padding-block: 0.4rem; }
+  .notes-list :global(.chat-day) { text-align: center; color: var(--color-text-secondary); font: 0.75rem/1.5 "IBM Plex Sans", "Noto Sans KR", sans-serif; padding-block: 0.4rem; }
   .notes-list :global(.chat-turn) { display: flex; flex-direction: column; align-items: flex-start; gap: 0.75rem; }
   .notes-list :global(.bubble) { max-width: min(84%, 33rem); min-width: 0; }
   .notes-list :global(.bubble--host), .notes-list :global(.bubble--own) { align-self: flex-end; }
@@ -74,13 +79,12 @@ const endpoint = import.meta.env.DEV ? withBase("/api/guestbook/") : (/^https:\/
   textarea { flex: 1; min-width: 0; min-height: 48px; max-height: 10rem; resize: vertical; display: block; border: 0; background: transparent; color: var(--color-text); font: 1rem/1.5 var(--font-serif); padding: 0.6rem; }
   textarea::placeholder { color: var(--color-text-tertiary); }
   textarea:focus { outline: none; }
-  button { cursor: pointer; min-height: 44px; border: 0; background: transparent; color: var(--color-text-secondary); padding-inline: 0.5rem; }
-  #refresh-notes:hover:not(:disabled) { text-decoration: underline; }
-  #send-note { flex: none; border-radius: 1rem; padding-inline: 1rem; background: var(--color-text); color: var(--color-bg); }
-  #send-note:hover:not(:disabled) { opacity: 0.85; }
-  button:disabled { opacity: 0.5; cursor: default; }
-  .composer-meta { display: flex; justify-content: space-between; gap: 0.3rem 0.75rem; align-items: baseline; flex-wrap: wrap; margin-top: 0.5rem; font-size: 0.75rem; }
-  .composer-meta p { margin: 0; }
+  .icon-button { display: grid; place-items: center; flex: 0 0 44px; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 50%; background: transparent; color: var(--color-text-secondary); cursor: pointer; }
+  .icon-button svg { width: 21px; height: 21px; }
+  .icon-button:hover:not(:disabled) { background: var(--color-code-bg); color: var(--color-text); }
+  #send-note { color: var(--color-text); }
+  #send-note:focus-visible { outline-offset: -2px; }
+  .icon-button:disabled { opacity: 0.5; cursor: default; }
   #send-status { color: var(--color-text-secondary); margin: 0.5rem 0 0; font-size: 0.875rem; }
   .bot-field, .sr-only { position: absolute; width: 1px; height: 1px; clip-path: inset(50%); overflow: hidden; }
   @media(max-width: 760px) {
@@ -90,6 +94,5 @@ const endpoint = import.meta.env.DEV ? withBase("/api/guestbook/") : (/^https:\/
     .chat-header { gap: 0.5rem; }
     .chat-header img { width: 38px; height: 38px; flex-basis: 38px; }
     .chat-identity p { font-size: 0.75rem; }
-    #send-note { padding-inline: 0.65rem; }
   }
 </style>
